@@ -482,8 +482,13 @@ const blockTypes = {
   textBlock: {
     label: "Text",
     defaults: {
-      greeting: "",
       text: "Use this block for a general email message, announcement, board update, or other text-only communication."
+    }
+  },
+  greeting: {
+    label: "Greeting",
+    defaults: {
+      text: "Ahoy {{FIRST_NAME}},"
     }
   },
   emailPhoto: {
@@ -866,6 +871,7 @@ function handlePublicationTypeChange() {
       return;
     }
     blocks = [
+      newBlock("greeting"),
       newBlock("textBlock"),
       newBlock("signature")
     ];
@@ -986,11 +992,20 @@ function blockHtml(block) {
   const brandingCandidHtml = getBrandingCandidHtml();
   switch(block.type) {    case "textBlock":
       return `
-      <tr><td class="mobile-padding" align="center" style="padding:18px 36px 18px;background:#ffffff;">
+      <tr><td class="mobile-padding" align="center" style="padding:8px 36px 8px;background:#ffffff;">
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:500px;">
           <tr><td align="left">
-            ${d.greeting ? `<p style="margin:0 0 14px;font-size:16px;line-height:22px;color:#333333;">${escapeHtml(d.greeting)}</p>` : ""}
             ${emailBodyText(d.text)}
+          </td></tr>
+        </table>
+      </td></tr>`;
+
+    case "greeting":
+      return `
+      <tr><td class="mobile-padding" align="center" style="padding:18px 36px 4px;background:#ffffff;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:500px;">
+          <tr><td align="left">
+            <p style="margin:0;font-size:16px;line-height:22px;color:#333333;">${escapeHtml(d.text)}</p>
           </td></tr>
         </table>
       </td></tr>`;
@@ -1361,7 +1376,7 @@ img { max-width:100%; }
         </tr>
       </table>
     </td></tr>` : ""}
-    ${(isEmailMode ? blocks.filter(b => ["textBlock", "emailPhoto", "signature"].includes(b.type)) : blocks).map(blockHtml).join("\n")}
+    ${(isEmailMode ? blocks.filter(b => ["greeting", "textBlock", "emailPhoto", "signature"].includes(b.type)) : blocks).map(blockHtml).join("\n")}
   </table>
 </td></tr>
 </table>
