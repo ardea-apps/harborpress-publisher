@@ -22,13 +22,14 @@ Part of the [HarborPress](https://harborpress.net) toolkit.
 
 ## Quick start
 
-1. Download `hbpublisher.html`.
+1. Download `index.html` (or `hbpublisher.html`; the two files are identical —
+   `index.html` lets the app be served directly from a web root or GitHub Pages).
 2. Open it in any modern browser — that's it, no installation.
 3. Fill in your organization's branding once, click **Save as Default**.
 4. Build your issue using the block toolbox, then **Export** for a
    ready-to-send HTML file.
 
-This pairs naturally with [HarborPress CRM](https://github.com/smartstrategies/harborpress-crm)'s
+This pairs naturally with [HarborPress CRM](https://github.com/ardea-apps/harborpress-crm)'s
 sender, which reads an exported HTML file from a Google Drive folder to
 send as a newsletter — but works completely standalone too.
 

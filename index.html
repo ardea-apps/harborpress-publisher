@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>HarborPress</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --font-main: 'Segoe UI', Arial, Helvetica, sans-serif;
+      --navy: #0147a2;
+      --deep: #06324a;
+      --aqua: #2fa7b5;
+      --orange: #f92a06;
+      --paper: #ffffff;
+      --soft: #eef4f7;
+      --ink: #333333;
+      --muted: #64748b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-main);
+      background: #e8eef3;
+      color: var(--ink);
+    }
+
+    header.app-header {
+      background: var(--deep);
+      color: #fff;
+      padding: 16px 22px;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 2px 8px rgba(0,0,0,.18);
+    }
+
+    header.app-header h1 {
+      font-size: 19px;
+      margin: 0;
+      font-weight: 700;
+    }
+
+    header.app-header span {
+      font-size: 13px;
+      color: #bfeaf0;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 290px minmax(520px, 1fr) 460px;
+      min-height: calc(100vh - 66px);
+    }
+
+    aside,
+    .editor-pane {
+      background: #fff;
+      border-right: 1px solid #d5dee7;
+      padding: 18px;
+      overflow-y: auto;
+      max-height: calc(100vh - 66px);
+    }
+
+    .editor-pane {
+      background: #f8fafc;
+    }
+
+    main {
+      padding: 24px;
+      overflow-y: auto;
+      max-height: calc(100vh - 66px);
+      background: #e8eef3;
+    }
+
+    .panel {
+      border: 1px solid #d8e2ea;
+      border-radius: 10px;
+      background: #fff;
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .panel h2 {
+      margin: 0;
+      padding: 12px 14px;
+      font-size: 15px;
+      background: #f5f8fb;
+      color: var(--deep);
+      border-bottom: 1px solid #d8e2ea;
+    }
+
+    .panel-body {
+      padding: 12px 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 10px 0 5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .4px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid #cbd5df;
+      border-radius: 6px;
+      padding: 9px 10px;
+      font-size: 14px;
+      font-family: var(--font-main);
+      background: #fff;
+    }
+
+    textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    .btn {
+      display: inline-block;
+      border: 0;
+      border-radius: 7px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--navy);
+      color: #fff;
+      margin: 4px 4px 4px 0;
+    }
+
+    .btn.secondary { background: #475569; }
+    .btn.light { background: #e2e8f0; color: #0f172a; }
+    .btn.danger { background: #b91c1c; }
+    .btn.orange { background: var(--orange); }
+    .btn.tiny { padding: 7px 10px; font-size: 13px; }
+
+    .block-row {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 9px;
+      margin-bottom: 8px;
+      background: #fbfdff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .block-row strong {
+      display: block;
+      color: var(--deep);
+      margin-bottom: 0;
+      font-size: 13px;
+      line-height: 1.25;
+    }
+
+    .block-row .btn {
+      padding: 7px 9px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .small {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .field-note {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+
+    details.advanced {
+      margin-top: 12px;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 10px;
+    }
+
+    details.advanced summary {
+      cursor: pointer;
+      font-size: 12px;
+      color: var(--deep);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .4px;
+    }
+
+    details.settings-section {
+      border: 1px solid #d8e2ea;
+      border-radius: 10px;
+      background: #fff;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    details.settings-section > summary {
+      cursor: pointer;
+      list-style: none;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--deep);
+      background: #f5f8fb;
+      border-bottom: 1px solid #d8e2ea;
+    }
+
+    details.settings-section > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.settings-section > summary::before {
+      content: "▸";
+      display: inline-block;
+      margin-right: 7px;
+      color: var(--navy);
+    }
+
+    details.settings-section[open] > summary::before {
+      content: "▾";
+    }
+
+    details.settings-section .panel-body {
+      padding: 12px 14px;
+    }
+
+    .toolbox-heading {
+      margin: 18px 0 8px;
+      padding-top: 14px;
+      border-top: 2px solid #d8e2ea;
+      color: var(--deep);
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .6px;
+    }
+
+    .left-scroll-note {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.35;
+      margin: 0 0 8px;
+    }
+
+    .issue-block {
+      border: 1px solid #d8e2ea;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .issue-block-header {
+      padding: 9px 10px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .issue-block-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--deep);
+    }
+
+    .issue-block-actions button {
+      border: 0;
+      background: #e2e8f0;
+      color: #0f172a;
+      border-radius: 5px;
+      padding: 4px 7px;
+      cursor: pointer;
+      font-size: 12px;
+      margin-left: 2px;
+    }
+
+    .issue-block-actions select {
+      width: auto;
+      padding: 4px 6px;
+      font-size: 12px;
+      border-radius: 5px;
+      margin-left: 4px;
+      background: #ffffff;
+    }
+
+    .issue-block-actions button.delete {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .issue-block-body {
+      padding: 10px;
+    }
+
+    .preview-wrap {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .preview-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 12px;
+    }
+
+    .preview-top h2 {
+      margin: 0;
+      color: var(--deep);
+      font-size: 20px;
+    }
+
+    iframe {
+      width: 100%;
+      height: 760px;
+      border: 1px solid #cbd5df;
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    .notice {
+      background: #fff7ed;
+      border-left: 5px solid var(--orange);
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 1100px) {
+      .app { grid-template-columns: 300px 1fr; }
+      main { border-right: 0; }
+      .editor-pane { grid-column: 1 / -1; max-height: none; border-top: 1px solid #d5dee7; }
+    }
+
+    @media (max-width: 760px) {
+      .app { grid-template-columns: 1fr; }
+      aside,
+      .editor-pane,
+      main {
+        max-height: none;
+        border-right: 0;
+        border-bottom: 1px solid #d5dee7;
+      }
+      main { padding: 14px; }
+      header.app-header { display:block; }
+      header.app-header span { display:block; margin-top:5px; }
+    }
+  </style>
+</head>
+<body>
+<header class="app-header">
+  <div>
+    <h1>HarborPress</h1>
+    <span>Visual publishing tool — production edition</span>
+  </div>
+  <div>
+    <button class="btn orange" onclick="downloadNewsletter()">Export HTML</button>
+    <button class="btn secondary" onclick="saveProject()">Save Project</button>
+    <button class="btn light" onclick="document.getElementById('projectFile').click()">Open Project</button>
+    <input id="projectFile" type="file" accept=".json,application/json" style="display:none" onchange="openProjectFile(event)">
+  </div>
+</header>
+
+<div class="app">
+  <aside>
+    <section class="panel">
+      <h2>Type</h2>
+      <div class="panel-body">
+        <select id="publicationType" onchange="handlePublicationTypeChange()">
+          <option value="newsletter" selected>Newsletter</option>
+          <option value="email">Email</option>
+        </select>
+      </div>
+    </section>
+
+    <details class="settings-section" open>
+      <summary>Publication</summary>
+      <div class="panel-body">
+        <label>Export / Project Name</label>
+        <input id="exportName" value="" placeholder="Optional custom filename" oninput="renderPreview()">
+        <div class="field-note">Leave blank to use the automatic filename.</div>
+
+        <label>Newsletter Name</label>
+        <input id="newsletterName" value="From Dock to Deck" oninput="renderPreview()">
+
+        <label>Newsletter Month</label>
+        <input id="issueMonth" value="Month" oninput="renderPreview()">
+
+        <label>Newsletter Year</label>
+        <input id="issueYear" value="Year" oninput="renderPreview()">
+
+        <label>Email Preheader</label>
+        <input id="preheader" value="" placeholder="Short preview text shown in inbox previews" oninput="renderPreview()">
+      </div>
+    </details>
+
+    <details class="settings-section">
+      <summary>Branding</summary>
+      <div class="panel-body">
+        <label>Newsletter Header Image URL</label>
+        <input id="mastheadUrl" value="" placeholder="https://yoursite.org/newsletter-banner.jpg" oninput="renderPreview()">
+
+        <label>Newsletter Header Alt Text</label>
+        <input id="mastheadAltText" value="" placeholder="Newsletter masthead" oninput="renderPreview()">
+
+        <label>Email Header Image URL</label>
+        <input id="emailHeaderUrl" value="" placeholder="https://yoursite.org/email-banner.jpg" oninput="renderPreview()">
+
+        <label>Email Header Alt Text</label>
+        <input id="emailHeaderAltText" value="" placeholder="Email header" oninput="renderPreview()">
+
+        <label>Left Title Symbol</label>
+        <input id="leftTitleSymbol" value="⚓" oninput="renderPreview()">
+
+        <label>Right Title Symbol</label>
+        <input id="rightTitleSymbol" value="☸" oninput="renderPreview()">
+
+        <label>Program / Organization Name</label>
+        <input id="programName" value="" placeholder="Your Organization Name" oninput="renderPreview()">
+
+        <label>Program Relationship Line</label>
+        <input id="programRelationship" value="" placeholder="A program of" oninput="renderPreview()">
+
+        <label>Trust Seal / Badge HTML <span class="field-note" style="display:inline;">(optional — e.g. Candid/GuideStar seal embed code)</span></label>
+        <textarea id="candidHtml" oninput="renderPreview()"></textarea>
+
+        <div style="margin-top:14px;display:flex;align-items:center;gap:8px;">
+          <input type="checkbox" id="showHarborPressCredit" checked oninput="renderPreview()">
+          <label for="showHarborPressCredit" style="margin:0;font-weight:normal;">Show "Crafted with HarborPress" credit in output</label>
+        </div>
+
+        <button type="button" class="btn light" onclick="saveOrgDefaults()" style="margin-top:16px;width:100%;">Save as Default</button>
+        <p class="field-note">Saves the branding fields above, plus your
+          signature/footer/donate/volunteer links below, as this browser's
+          default for new documents and new blocks.</p>
+      </div>
+    </details>
+
+    <div class="toolbox-heading">Add Blocks</div>
+    <p class="left-scroll-note">Add content blocks here; edit them in the Current Issue column.</p>
+    <div id="blockButtons"></div>
+  </aside>
+
+  <main>
+    <div class="preview-wrap">
+      <div class="preview-top">
+        <h2>Live Preview</h2>
+        <div>
+          <button class="btn light" onclick="copyHtml()">Copy HTML</button>
+          <button class="btn orange" onclick="downloadNewsletter()">Export</button>
+        </div>
+      </div>
+      <iframe id="preview"></iframe>
+    </div>
+  </main>
+
+  <section class="editor-pane">
+    <section class="panel">
+      <h2>Current Issue Blocks</h2>
+      <div class="panel-body" id="issueBlocks"></div>
+    </section>
+  </section>
+</div>
+
+<script>
+const blockTypes = {
+  textBlock: {
+    label: "Text",
+    defaults: {
+      text: "Use this block for a general email message, announcement, board update, or other text-only communication."
+    }
+  },
+  greeting: {
+    label: "Greeting",
+    defaults: {
+      text: "Ahoy {{FIRST_NAME}},"
+    }
+  },
+  emailPhoto: {
+    label: "Email Photo",
+    defaults: {
+      image:"",
+      altText:"Photo",
+      caption:"",
+      credit:"",
+      link:""
+    }
+  },
+  opening: {
+    label: "Opening Note",
+    defaults: {
+      greeting: "Ahoy {{FIRST_NAME}},",
+      text: "Here is our {{Newsletter}} newsletter with updates on our continued work.",
+      signature: ""
+    }
+  },
+  signature: {
+    label: "Signature",
+    defaults: {
+      closing: "Fair winds,",
+      name: "",
+      title: "",
+      organization: "",
+      email: "",
+      donateText: "Donate",
+      donateUrl: "",
+      subscribeText: "Subscribe",
+      subscribeUrl: "",
+      instagram: "",
+      linkedin: "",
+      legalName: "",
+      legalLine: "A 501(c)(3) charitable organization"
+    }
+  },
+  spacer: {
+    label: "Spacer / Divider Bar",
+    defaults: {
+      spaceAroundBar: "14",
+      barColor: "#0147a2",
+      barThickness: "4"
+    }
+  },
+  sectionHeader: {
+    label: "Section Header",
+    defaults: {
+      title: "Fleet Development",
+      subtitle: ""
+    }
+  },
+  feature: {
+    label: "Major Feature Story",
+    defaults: {
+      category: "",
+      title: "",
+      image: "",
+      altText: "",
+      caption: "",
+      text: "Use this block for your top story of the issue — a major announcement, milestone, or feature.",
+      buttonText: "Read More",
+      buttonUrl: "#"
+    }
+  },
+  sideRight: {
+    label: "Side Image Story — Image Right",
+    defaults: {
+      category: "",
+      title: "",
+      image: "",
+      altText: "",
+      caption: "",
+      text: "Use this block for a secondary story, update, or short program news item.",
+      buttonText: "",
+      buttonUrl: ""
+    }
+  },
+  sideLeft: {
+    label: "Side Image Story — Image Left",
+    defaults: {
+      category: "",
+      title: "",
+      image: "",
+      altText: "",
+      caption: "",
+      text: "Use this block for a volunteer profile, partner spotlight, school update, or short program story.",
+      buttonText: "",
+      buttonUrl: ""
+    }
+  },
+  wrapRight: {
+    label: "Wrapped Image Story — Image Right",
+    defaults: {
+      category: "",
+      title: "",
+      image: "",
+      altText: "",
+      caption: "",
+      text: "Use this layout for longer stories where the image should be larger and the text should wrap around it.",
+      imageWidth: "260",
+      buttonText: "",
+      buttonUrl: ""
+    }
+  },
+  wrapLeft: {
+    label: "Wrapped Image Story — Image Left",
+    defaults: {
+      category: "",
+      title: "",
+      image: "",
+      altText: "",
+      caption: "",
+      text: "Use this layout for longer stories where the image should be larger and the text should wrap around it.",
+      imageWidth: "260",
+      buttonText: "",
+      buttonUrl: ""
+    }
+  },
+  photo: {
+    label: "Full-Width Photo Story",
+    defaults: {
+      category: "",
+      title: "",
+      image: "",
+      altText: "",
+      caption: "",
+      text: "Use this layout when the photo carries the story: event recaps, community moments, or activity highlights.",
+      buttonText: "",
+      buttonUrl: ""
+    }
+  },
+  briefs: {
+    label: "Harbor Briefs",
+    defaults: {
+      title: "Harbor Briefs",
+      item1: "Volunteer orientation: We are preparing new opportunities for community event support.",
+      item2: "Program planning: Work continues on youth sailing, after-school activities, and summer waterfront education.",
+      item3: "Community partnerships: we are seeking local partners to help expand access to our programs."
+    }
+  },
+  impact: {
+    label: "Impact Snapshot",
+    defaults: {
+      title: "This Month at a Glance",
+      n1: "70", l1: "Participants",
+      n2: "4", l2: "Ensigns",
+      n3: "35+", l3: "Volunteer Hours",
+      n4: "3", l4: "New Volunteer Leads"
+    }
+  },
+  quote: {
+    label: "Community Voice / Quote",
+    defaults: {
+      category: "Community Voice",
+      quote: "This event gave our children a new way to connect with the waterfront.",
+      attribution: "Program participant"
+    }
+  },
+  donate: {
+    label: "Donate CTA",
+    defaults: {
+      title: "Support Our Work",
+      text: "A small donation helps us keep programs safe, accessible, and community-focused. Every contribution counts.",
+      buttonText: "Donate",
+      buttonUrl: ""
+    }
+  },
+  volunteer: {
+    label: "Volunteer CTA",
+    defaults: {
+      title: "Join the Crew",
+      text: "We welcome volunteers for community events, intake registration, website updates, social media, and newsletter production.",
+      buttonText: "Volunteer",
+      buttonUrl: ""
+    }
+  },
+  subscribe: {
+    label: "Subscribe CTA",
+    defaults: {
+      text: "If this newsletter was forwarded to you and you'd like to receive future updates directly, subscribe here.",
+      buttonText: "Subscribe",
+      buttonUrl: ""
+    }
+  },
+  footer: {
+    label: "Footer",
+    defaults: {
+      legalName: "",
+      email: "",
+      instagram: "",
+      linkedin: "",
+      instagramIcon: "",
+      linkedinIcon: "",
+      orgLine: "A 501(c)(3) charitable organization",
+      unsubscribe: "{{UNSUBSCRIBE_URL}}"
+    }
+  }
+};
+
+// ============================================================
+// ORGANIZATION DEFAULTS — persisted in localStorage, separate
+// from per-draft autosave. Populated only when you click
+// "Save as Default"; a fresh browser starts fully blank/generic.
+// ============================================================
+const ORG_DEFAULTS_KEY = "harborpress_org_defaults_v1";
+
+const BLANK_ORG_DEFAULTS = {
+  mastheadUrl: "", mastheadAltText: "",
+  emailHeaderUrl: "", emailHeaderAltText: "",
+  programName: "", programRelationship: "",
+  candidHtml: "",
+  legalName: "",
+  donateUrl: "", volunteerUrl: "", subscribeUrl: "",
+  instagram: "", linkedin: "",
+  footerEmail: "", instagramIcon: "", linkedinIcon: ""
+};
+
+function loadOrgDefaults() {
+  try {
+    const raw = localStorage.getItem(ORG_DEFAULTS_KEY);
+    if (!raw) return { ...BLANK_ORG_DEFAULTS };
+    return { ...BLANK_ORG_DEFAULTS, ...JSON.parse(raw) };
+  } catch (e) {
+    return { ...BLANK_ORG_DEFAULTS };
+  }
+}
+
+let orgDefaults = loadOrgDefaults();
+
+function applyOrgDefaultsToBlockData(type, data) {
+  const od = orgDefaults;
+  if (type === "signature") {
+    if (!data.donateUrl)    data.donateUrl    = od.donateUrl    || "";
+    if (!data.subscribeUrl) data.subscribeUrl = od.subscribeUrl || "";
+    if (!data.instagram)    data.instagram    = od.instagram    || "";
+    if (!data.linkedin)     data.linkedin     = od.linkedin     || "";
+    if (!data.legalName)    data.legalName    = od.legalName    || "";
+  }
+  if (type === "footer") {
+    if (!data.legalName)     data.legalName     = od.legalName     || "";
+    if (!data.email)         data.email         = od.footerEmail   || "";
+    if (!data.instagram)     data.instagram     = od.instagram     || "";
+    if (!data.linkedin)      data.linkedin      = od.linkedin      || "";
+    if (!data.instagramIcon) data.instagramIcon = od.instagramIcon || "";
+    if (!data.linkedinIcon)  data.linkedinIcon  = od.linkedinIcon  || "";
+  }
+  if (type === "donate"     && !data.buttonUrl) data.buttonUrl = od.donateUrl    || "";
+  if (type === "volunteer"  && !data.buttonUrl) data.buttonUrl = od.volunteerUrl || "";
+  if (type === "subscribe"  && !data.buttonUrl) data.buttonUrl = od.subscribeUrl || "";
+  return data;
+}
+
+let blocks = [
+  newBlock("opening"),
+  newBlock("feature"),
+  newBlock("sideRight"),
+  newBlock("donate"),
+  newBlock("subscribe"),
+  newBlock("footer")
+];
+
+function uid() {
+  return Math.random().toString(36).slice(2, 9);
+}
+
+function newBlock(type) {
+  const data = JSON.parse(JSON.stringify(blockTypes[type].defaults));
+  return { id: uid(), type, data: applyOrgDefaultsToBlockData(type, data) };
+}
+
+function escapeHtml(str) {
+  return String(str ?? "").replace(/[&<>"']/g, s => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+  }[s]));
+}
+
+function attr(str) {
+  return escapeHtml(str);
+}
+
+function nl2br(str) {
+  return escapeHtml(str).replace(/\n/g, "<br>");
+}
+
+function richText(str, baseStyle, paragraphGap="10px", afterGap="0") {
+  const text = String(str ?? "").trim();
+  if (!text) return "";
+  const parts = text.split(/\n\s*\n/);
+  return parts.map((part, i) => {
+    const mb = i === parts.length - 1 ? afterGap : paragraphGap;
+    const html=richInline(part).replace(/\n/g,"<br>");
+    return `<p style="margin:0 0 ${mb};${baseStyle}">${html}</p>`;
+  }).join("");
+}
+
+function emailBodyText(str) {
+  return richText(str, "font-size:16px;line-height:22px;color:#333333;", "16px", "0");
+}
+
+function imageAlt(d) {
+  return d.altText && String(d.altText).trim() ? d.altText : (d.title || "Newsletter image");
+}
+
+function captionHtml(caption, align="left") {
+  if (!caption || !String(caption).trim()) return "";
+  return `<p style="margin:7px 0 0;font-size:13px;line-height:18px;color:#666666;text-align:${align};">${richInline(caption)}</p>`;
+}
+
+function richInline(str) {
+  return escapeHtml(str)
+    .replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" style="color:#0147a2;text-decoration:underline;">$1</a>')
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/(^|[^*])\*(?!\*)(.+?)(?<!\*)\*(?!\*)/g, "$1<em>$2</em>");
+}
+
+function makeButton(text, url, orange=false) {
+  if (!text || !url) return "";
+  return `<a href="${attr(url)}" target="_blank" style="display:inline-block;background:${orange ? "#f92a06" : "#0147a2"};color:#ffffff;text-decoration:none;font-size:15px;font-weight:bold;padding:11px 22px;border-radius:22px;">${escapeHtml(text)}</a>`;
+}
+
+const DEFAULT_CANDID_HTML = "";
+
+function getBrandingCandidHtml() {
+  return document.getElementById("candidHtml")?.value || "";
+}
+
+function orgSealTable(textHtml, sealHtml, borderColor="#dbe7ec") {
+  if (!textHtml && !sealHtml) return "";
+  return `
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:18px;padding-top:14px;border-top:1px solid ${borderColor};">
+      <tr>
+        <td class="stack-column" width="75%" valign="middle" style="padding-right:14px;">
+          ${textHtml}
+        </td>
+        <td class="stack-column" width="25%" valign="middle" align="right" style="text-align:right;">
+          ${sealHtml ? `<div style="display:inline-block;max-width:110px;">${sealHtml}</div>` : ""}
+        </td>
+      </tr>
+    </table>`;
+}
+
+function currentDateParts() {
+  const d = new Date();
+  return {
+    yy: String(d.getFullYear()).slice(-2),
+    mm: String(d.getMonth() + 1).padStart(2, "0"),
+    dd: String(d.getDate()).padStart(2, "0")
+  };
+}
+
+function slugifyName(value) {
+  return String(value || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+}
+
+function getPublicationType() {
+  return document.getElementById("publicationType")?.value || "newsletter";
+}
+
+function getExportBaseName(includeExtension=false) {
+  const custom = slugifyName(document.getElementById("exportName")?.value || "");
+  if (custom) return includeExtension ? `${custom}.html` : custom;
+
+  const { yy, mm, dd } = currentDateParts();
+
+  const name = getPublicationType() === "email"
+    ? `${yy}_${dd}_${mm}_sunset_park_email`
+    : `${yy}_${mm}_sunset_park_newsletter`;
+
+  return includeExtension ? `${name}.html` : name;
+}
+
+function handlePublicationTypeChange() {
+  const type = getPublicationType();
+  if (type === "email") {
+    const confirmed = confirm("Switching to Email replaces your current blocks with a blank email layout. This cannot be undone. Continue?");
+    if (!confirmed) {
+      document.getElementById("publicationType").value = "newsletter";
+      return;
+    }
+    blocks = [
+      newBlock("greeting"),
+      newBlock("textBlock"),
+      newBlock("signature")
+    ];
+    renderControls();
+    scheduleAutosave();
+  }
+  renderPreview();
+}
+
+function addBlock(type) {
+  blocks.push(newBlock(type));
+  renderControls();
+  renderPreview();
+  scheduleAutosave();
+}
+
+function renderControls() {
+  const blockButtons = document.getElementById("blockButtons");
+  blockButtons.innerHTML = Object.entries(blockTypes).map(([type, meta]) => `
+    <div class="block-row">
+      <strong>${meta.label}</strong>
+      <button class="btn" type="button" onclick="addBlock('${type}')">Add Block</button>
+    </div>
+  `).join("");
+
+  const issueBlocks = document.getElementById("issueBlocks");
+  issueBlocks.innerHTML = "";
+  blocks.forEach((block, index) => {
+    const wrap = document.createElement("div");
+    wrap.className = "issue-block";
+    const fields = Object.keys(block.data).map(key => {
+      const value = block.data[key] ?? "";
+      if ((block.type === "signature" || block.type === "footer") && key === "candidHtml") return "";
+      const textareaKeys = ["text", "quote", "caption"];
+      const isLong = textareaKeys.includes(key) || String(value).length > 80;
+      return `
+        <label>${key}</label>
+        ${isLong
+          ? `<textarea data-id="${block.id}" data-key="${key}">${escapeHtml(value)}</textarea>`
+          : `<input data-id="${block.id}" data-key="${key}" value="${escapeHtml(value)}">`
+        }
+      `;
+    }).join("");
+
+    const positionOptions = blocks.map((_, i) => `<option value="${i}" ${i === index ? "selected" : ""}>${i + 1}</option>`).join("");
+
+    wrap.innerHTML = `
+      <div class="issue-block-header">
+        <div class="issue-block-title">${index + 1}. ${blockTypes[block.type].label}</div>
+        <div class="issue-block-actions">
+          <label style="display:inline;font-size:11px;color:#64748b;text-transform:none;letter-spacing:0;margin:0;">Move to</label>
+          <select title="Move block to position">${positionOptions}</select>
+          <button type="button" title="Duplicate">Copy</button>
+          <button type="button" class="delete" title="Delete">Del</button>
+        </div>
+      </div>
+      <div class="issue-block-body">${fields}</div>
+    `;
+
+    const select = wrap.querySelector(".issue-block-actions select");
+    const buttons = wrap.querySelectorAll(".issue-block-actions button");
+    select.onchange = () => moveBlockTo(index, Number(select.value));
+    buttons[0].onclick = () => duplicateBlock(index);
+    buttons[1].onclick = () => deleteBlock(index);
+
+    wrap.querySelectorAll("input, textarea").forEach(el => {
+      el.addEventListener("input", () => {
+        const b = blocks.find(x => x.id === el.dataset.id);
+        if (b) b.data[el.dataset.key] = el.value;
+        renderPreview();
+      });
+    });
+
+    issueBlocks.appendChild(wrap);
+  });
+}
+
+function moveBlock(index, direction) {
+  const next = index + direction;
+  if (next < 0 || next >= blocks.length) return;
+  [blocks[index], blocks[next]] = [blocks[next], blocks[index]];
+  renderControls();
+  renderPreview();
+  scheduleAutosave();
+}
+
+function moveBlockTo(fromIndex, toIndex) {
+  if (fromIndex === toIndex || toIndex < 0 || toIndex >= blocks.length) return;
+  const [block] = blocks.splice(fromIndex, 1);
+  blocks.splice(toIndex, 0, block);
+  renderControls();
+  renderPreview();
+  scheduleAutosave();
+}
+
+function duplicateBlock(index) {
+  const copy = JSON.parse(JSON.stringify(blocks[index]));
+  copy.id = uid();
+  blocks.splice(index + 1, 0, copy);
+  renderControls();
+  renderPreview();
+  scheduleAutosave();
+}
+
+function deleteBlock(index) {
+  const label = blockTypes[blocks[index].type]?.label || "this block";
+  if (!confirm(`Delete "${label}"? This cannot be undone.`)) return;
+  blocks.splice(index, 1);
+  renderControls();
+  renderPreview();
+  scheduleAutosave();
+}
+
+function blockHtml(block) {
+  const d = block.data;
+  const footerProgramName = String(document.getElementById("programName")?.value || "").trim();
+  const footerProgramRelationship = String(document.getElementById("programRelationship")?.value || "").trim();
+  const brandingCandidHtml = getBrandingCandidHtml();
+  switch(block.type) {    case "textBlock":
+      return `
+      <tr><td class="mobile-padding" align="center" style="padding:8px 36px 8px;background:#ffffff;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:500px;">
+          <tr><td align="left">
+            ${emailBodyText(d.text)}
+          </td></tr>
+        </table>
+      </td></tr>`;
+
+    case "greeting":
+      return `
+      <tr><td class="mobile-padding" align="center" style="padding:18px 36px 4px;background:#ffffff;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:500px;">
+          <tr><td align="left">
+            <p style="margin:0;font-size:16px;line-height:22px;color:#333333;">${escapeHtml(d.text)}</p>
+          </td></tr>
+        </table>
+      </td></tr>`;
+
+    case "emailPhoto":
+      return `
+      <tr><td class="mobile-padding" align="center" style="padding:18px 36px;background:#ffffff;">
+        ${d.link?`<a href="${attr(d.link)}" target="_blank">`:``}
+        <img class="responsive" src="${attr(d.image)}" alt="${attr(d.altText)}" width="500" style="display:block;border:0;width:500px;max-width:100%;height:auto;">
+        ${d.link?`</a>`:``}
+        ${d.caption?`<p style="margin:8px 0 0;font-size:13px;color:#666;">${richInline(d.caption)}</p>`:''}
+        ${d.credit?`<p style="margin:2px 0 0;font-size:11px;color:#888;">${richInline(d.credit)}</p>`:''}
+      </td></tr>`;
+
+    case "signature":
+      return `
+      <tr><td class="mobile-padding" align="center" style="padding:18px 36px 34px;background:#ffffff;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:500px;">
+          <tr><td align="left">
+            ${d.closing ? `<p style="margin:0 0 10px;font-size:16px;line-height:22px;color:#333333;">${escapeHtml(d.closing)}</p>` : ""}
+            ${d.name ? `<p style="margin:0;font-size:16px;line-height:22px;color:#06324a;font-weight:700;">${escapeHtml(d.name)}</p>` : ""}
+            ${d.title ? `<p style="margin:0;font-size:14px;line-height:20px;color:#333333;">${escapeHtml(d.title)}</p>` : ""}
+            ${d.organization ? `<p style="margin:0;font-size:16px;line-height:22px;color:#06324a;font-weight:400;">${escapeHtml(d.organization)}</p>` : ""}
+            ${d.email ? `<p style="margin:8px 0 0;font-size:14px;line-height:20px;color:#333333;"><a href="mailto:${attr(d.email)}" style="color:#0147a2;text-decoration:underline;">${escapeHtml(d.email)}</a></p>` : ""}
+            ${(d.donateText && d.donateUrl) || (d.subscribeText && d.subscribeUrl) ? `
+              <p style="margin:10px 0 0;font-size:14px;line-height:20px;color:#333333;">
+                ${d.donateText && d.donateUrl ? `<a href="${attr(d.donateUrl)}" target="_blank" style="color:#0147a2;text-decoration:underline;">${escapeHtml(d.donateText)}</a>` : ""}
+                ${d.donateText && d.donateUrl && d.subscribeText && d.subscribeUrl ? `&nbsp;|&nbsp;` : ""}
+                ${d.subscribeText && d.subscribeUrl ? `<a href="${attr(d.subscribeUrl)}" target="_blank" style="color:#0147a2;text-decoration:underline;">${escapeHtml(d.subscribeText)}</a>` : ""}
+              </p>` : ""}
+            ${(d.instagram || d.linkedin) ? `
+              <p style="margin:10px 0 0;font-size:14px;line-height:20px;color:#333333;">
+                ${d.instagram ? `<a href="${attr(d.instagram)}" target="_blank" style="color:#0147a2;text-decoration:underline;">Instagram</a>` : ""}
+                ${d.instagram && d.linkedin ? `&nbsp;|&nbsp;` : ""}
+                ${d.linkedin ? `<a href="${attr(d.linkedin)}" target="_blank" style="color:#0147a2;text-decoration:underline;">LinkedIn</a>` : ""}
+              </p>` : ""}
+            ${(footerProgramName || footerProgramRelationship || d.legalName || d.legalLine || brandingCandidHtml) ? orgSealTable(`
+                ${footerProgramName ? `<p style="margin:0 0 2px;font-size:16px;line-height:22px;color:#06324a;font-weight:700;">${escapeHtml(footerProgramName)}</p>` : ""}
+                ${footerProgramRelationship ? `<p style="margin:0 0 2px;font-size:13px;line-height:19px;color:#64748b;">${escapeHtml(footerProgramRelationship)}</p>` : ""}
+                ${d.legalName ? `<p style="margin:0 0 2px;font-size:16px;line-height:22px;color:#06324a;font-weight:700;">${escapeHtml(d.legalName)}</p>` : ""}
+                ${d.legalLine ? `<p style="margin:0;font-size:12px;line-height:18px;color:#64748b;">${escapeHtml(d.legalLine)}</p>` : ""}
+              `, brandingCandidHtml) : ""}
+          </td></tr>
+        </table>
+      </td></tr>`;
+
+    case "opening":
+      return `
+      <tr><td class="mobile-padding" align="center" style="padding:18px 36px 10px;background:#ffffff;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:500px;">
+          <tr><td align="left">
+            <p style="margin:0 0 12px;font-size:17px;line-height:26px;color:#333333;">${escapeHtml(d.greeting)}</p>
+            ${richText(d.text, "font-size:16px;line-height:25px;color:#333333;", "10px", "12px")}
+            <p style="margin:0;font-size:16px;line-height:25px;color:#0147a2;"><strong><em>${escapeHtml(d.signature)}</em></strong></p>
+          </td></tr>
+        </table>
+      </td></tr>`;
+
+    case "spacer":
+      const spacerPadding = d.spaceAroundBar || d.height || "14";
+      return `
+      <tr><td style="padding:${attr(spacerPadding)}px 30px;background:#ffffff;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+          <tr><td style="border-top:${attr(d.barThickness)}px solid ${attr(d.barColor)};font-size:0;line-height:0;">&nbsp;</td></tr>
+        </table>
+      </td></tr>`;
+
+    case "sectionHeader":
+      return `
+      <tr><td class="mobile-padding" align="center" style="padding:20px 30px 12px;background:#ffffff;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:540px;">
+          <tr><td style="border-top:4px solid #0147a2;font-size:0;line-height:0;">&nbsp;</td></tr>
+          <tr><td align="left" style="padding-top:12px;">
+            <h2 style="margin:0;font-size:22px;line-height:28px;color:#06324a;font-weight:700;font-family:Segoe UI, Arial, Helvetica, sans-serif;">${escapeHtml(d.title)}</h2>
+            ${d.subtitle ? `<p style="margin:4px 0 0;font-size:14px;line-height:21px;color:#64748b;">${escapeHtml(d.subtitle)}</p>` : ""}
+          </td></tr>
+        </table>
+      </td></tr>`;
+
+    case "feature":
+      return `
+      <tr><td class="mobile-padding" align="center" style="padding:18px 30px 22px;background:#ffffff;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:540px;">
+          <tr><td align="left">
+            <p style="margin:0 0 8px;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:#2fa7b5;font-weight:bold;">${escapeHtml(d.category)}</p>
+            <h1 style="margin:0 0 12px;font-size:28px;line-height:34px;color:#06324a;font-family:Segoe UI, Arial, Helvetica, sans-serif;font-weight:700;">${escapeHtml(d.title)}</h1>
+            ${richText(d.text, "font-size:16px;line-height:25px;color:#333333;", "10px", "12px")}
+          </td></tr>
+          <tr><td align="center" style="padding:2px 0 18px;">
+            <img class="responsive" src="${attr(d.image)}" alt="${attr(imageAlt(d))}" width="540" style="display:block;border:0;width:540px;max-width:100%;height:auto;">
+            ${captionHtml(d.caption, "left")}
+          </td></tr>
+          <tr><td align="center">
+            ${makeButton(d.buttonText, d.buttonUrl)}
+          </td></tr>
+        </table>
+      </td></tr>`;
+
+    case "sideRight":
+      return storySide(d, "right");
+
+    case "sideLeft":
+      return storySide(d, "left");
+
+    case "wrapRight":
+      return storyWrap(d, "right");
+
+    case "wrapLeft":
+      return storyWrap(d, "left");
+
+    case "photo":
+      return `
+      <tr><td class="mobile-padding" style="padding:18px 30px 10px;background:#ffffff;">
+        <p style="margin:0 0 8px;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:#2fa7b5;font-weight:bold;">${escapeHtml(d.category)}</p>
+        <h2 style="margin:0 0 12px;font-size:24px;line-height:30px;color:#06324a;">${escapeHtml(d.title)}</h2>
+      </td></tr>
+      <tr><td class="mobile-padding" style="padding:0 30px;background:#ffffff;">
+        <img class="responsive" src="${attr(d.image)}" alt="${attr(imageAlt(d))}" width="540" style="display:block;border:0;width:540px;max-width:100%;height:auto;">
+        ${captionHtml(d.caption, "left")}
+      </td></tr>
+      <tr><td class="mobile-padding" style="padding:12px 30px 22px;background:#ffffff;">
+        ${richText(d.text, "font-size:16px;line-height:25px;color:#333333;", "10px", "12px")}
+        ${makeButton(d.buttonText, d.buttonUrl)}
+      </td></tr>`;
+
+    case "briefs":
+      return `
+      <tr><td class="mobile-padding" style="padding:22px 36px;background:#ffffff;">
+        <h2 style="margin:0 0 16px;font-size:24px;line-height:30px;color:#06324a;">${escapeHtml(d.title)}</h2>
+        <p style="margin:0 0 12px;font-size:16px;line-height:24px;color:#333333;">⚓ ${escapeHtml(d.item1)}</p>
+        <p style="margin:0 0 12px;font-size:16px;line-height:24px;color:#333333;">⚓ ${escapeHtml(d.item2)}</p>
+        <p style="margin:0;font-size:16px;line-height:24px;color:#333333;">⚓ ${escapeHtml(d.item3)}</p>
+      </td></tr>`;
+
+    case "impact":
+      return `
+      <tr><td class="mobile-padding" style="padding:22px 30px;background:#f2f8fa;">
+        <h2 style="margin:0 0 18px;text-align:center;font-size:24px;line-height:30px;color:#06324a;">${escapeHtml(d.title)}</h2>
+        ${impactTable(d)}
+      </td></tr>`;
+
+    case "quote":
+      return `
+      <tr><td class="mobile-padding" style="padding:24px 42px;background:#06324a;">
+        <p style="margin:0 0 14px;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:#9de1e8;font-weight:bold;">${escapeHtml(d.category)}</p>
+        <p style="margin:0 0 12px;font-size:24px;line-height:34px;color:#ffffff;font-family:Segoe UI, Arial, Helvetica, sans-serif;font-weight:700;">“${escapeHtml(d.quote)}”</p>
+        <p style="margin:0;font-size:15px;line-height:23px;color:#ffffff;">— ${escapeHtml(d.attribution)}</p>
+      </td></tr>`;
+
+    case "donate":
+      return ctaBlock(d, true);
+
+    case "volunteer":
+      return ctaBlock(d, false, "#f2f8fa", "#2fa7b5");
+
+    case "subscribe":
+      return `
+      <tr><td class="mobile-padding" align="center" style="padding:16px 36px 18px;background:#ffffff;">
+        ${richText(d.text, "font-size:14px;line-height:21px;color:#333333;", "8px", d.buttonText && d.buttonUrl ? "10px" : "0")}
+        ${makeButton(d.buttonText, d.buttonUrl)}
+      </td></tr>`;
+
+    case "footer":
+      return `
+      <tr><td class="mobile-padding" style="padding:26px 30px;background:#0147a2;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+          <tr>
+            <td class="stack-column" width="75%" valign="middle" style="padding-right:18px;">
+              ${footerProgramName ? `<p style="margin:0 0 4px;font-size:16px;line-height:24px;color:#ffffff;font-weight:700;">${escapeHtml(footerProgramName)}</p>` : ""}
+              ${footerProgramRelationship ? `<p style="margin:0 0 4px;font-size:12px;line-height:18px;color:#ffffff;">${escapeHtml(footerProgramRelationship)}</p>` : ""}
+              ${d.legalName ? `<p style="margin:0 0 4px;font-size:16px;line-height:24px;color:#ffffff;font-weight:700;">${escapeHtml(d.legalName)}</p>` : ""}
+              <p style="margin:0;font-size:12px;line-height:18px;color:#ffffff;">${escapeHtml(d.orgLine)}</p>
+            </td>
+            <td class="stack-column" width="25%" valign="middle" align="right" style="text-align:right;">
+              ${brandingCandidHtml ? `<div style="display:inline-block;max-width:110px;">${brandingCandidHtml}</div>` : ""}
+            </td>
+          </tr>
+        </table>
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td style="padding-top:20px;border-bottom:1px solid rgba(255,255,255,0.45);font-size:0;line-height:0;">&nbsp;</td></tr></table>
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:16px;">
+          <tr>
+            <td class="stack-column" width="55%" valign="top" style="padding-right:18px;">
+              <p style="margin:0 0 8px;font-size:14px;line-height:21px;color:#ffffff;font-weight:700;">Get in Touch</p>
+              <p style="margin:0;font-size:14px;line-height:21px;color:#ffffff;">
+                <a href="mailto:${attr(d.email)}" style="color:#ffffff;text-decoration:underline;">${escapeHtml(d.email)}</a>
+              </p>
+            </td>
+            <td class="stack-column" width="45%" valign="top" style="text-align:right;">
+              <table role="presentation" cellspacing="0" cellpadding="0" align="right">
+                <tr>
+                  <td style="padding-left:10px;">
+                    <a href="${attr(d.instagram)}" target="_blank">
+                      <img src="${attr(d.instagramIcon)}" alt="Instagram" width="36" height="36" style="display:block;border:0;outline:none;text-decoration:none;">
+                    </a>
+                  </td>
+                  <td style="padding-left:10px;">
+                    <a href="${attr(d.linkedin)}" target="_blank">
+                      <img src="${attr(d.linkedinIcon)}" alt="LinkedIn" width="36" height="36" style="display:block;border:0;outline:none;text-decoration:none;">
+                    </a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+        <p style="margin:18px 0 0;font-size:12px;line-height:18px;color:#ffffff;">You are receiving this email because you participated in one of our programs or signed up for updates.</p>
+        <p style="margin:6px 0 0;font-size:12px;line-height:18px;color:#ffffff;"><a href="${attr(d.unsubscribe)}" style="color:#ffffff;text-decoration:underline;">Unsubscribe</a></p>
+      </td></tr>`;
+
+  }
+}
+
+function storySide(d, side) {
+  const imageTopPad = "48px";
+  const imageCell = `<td class="stack-column" width="210" valign="top" style="padding-top:${imageTopPad};${side === "left" ? "padding-right:20px;" : ""}">
+    <img class="responsive" src="${attr(d.image)}" alt="${attr(imageAlt(d))}" width="210" style="display:block;border:0;width:210px;max-width:100%;height:auto;">
+    ${captionHtml(d.caption, "left")}
+  </td>`;
+  const textCell = `<td class="stack-column" width="330" valign="top" style="${side === "right" ? "padding-right:20px;" : ""}">
+    <p style="margin:0 0 8px;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:#2fa7b5;font-weight:bold;">${escapeHtml(d.category)}</p>
+    <h2 style="margin:0 0 12px;font-size:22px;line-height:28px;color:#06324a;">${escapeHtml(d.title)}</h2>
+    ${richText(d.text, "font-size:16px;line-height:25px;color:#333333;", "10px", d.buttonText && d.buttonUrl ? "12px" : "0")}
+    ${makeButton(d.buttonText, d.buttonUrl)}
+  </td>`;
+
+  return `
+    <tr><td class="mobile-padding" style="padding:18px 30px 22px;background:#ffffff;">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr>
+        ${side === "left" ? imageCell + textCell : textCell + imageCell}
+      </tr></table>
+    </td></tr>`;
+}
+
+function storyWrap(d, side) {
+  const rawWidth = parseInt(d.imageWidth || "260", 10);
+  const w = Math.max(180, Math.min(300, isNaN(rawWidth) ? 260 : rawWidth));
+  const align = side === "left" ? "left" : "right";
+  const tableMargin = side === "left" ? "0 20px 12px 0" : "0 0 12px 20px";
+  const imageBlock = `<table role="presentation" cellspacing="0" cellpadding="0" align="${align}" width="${w}" style="width:${w}px;max-width:${w}px;margin:${tableMargin};">
+    <tr><td>
+      <img src="${attr(d.image)}" alt="${attr(imageAlt(d))}" width="${w}" style="display:block;border:0;width:${w}px;max-width:100%;height:auto;">
+      ${captionHtml(d.caption, "left")}
+    </td></tr>
+  </table>`;
+
+  return `
+    <tr><td class="mobile-padding" style="padding:18px 30px 22px;background:#ffffff;">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:540px;">
+        <tr><td align="left">
+          <p style="margin:0 0 8px;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:#2fa7b5;font-weight:bold;">${escapeHtml(d.category)}</p>
+          <h2 style="margin:0 0 12px;font-size:22px;line-height:28px;color:#06324a;">${escapeHtml(d.title)}</h2>
+          ${imageBlock}
+          ${richText(d.text, "font-size:16px;line-height:25px;color:#333333;", "10px", d.buttonText && d.buttonUrl ? "12px" : "0")}
+          ${makeButton(d.buttonText, d.buttonUrl)}
+        </td></tr>
+      </table>
+    </td></tr>`;
+}
+
+function ctaBlock(d, orange, bg="#ffffff", border="#0147a2") {
+  return `
+    <tr><td class="mobile-padding" align="center" style="padding:18px 36px;background:${bg};">
+      <h2 style="margin:0 0 7px;font-size:20px;line-height:26px;color:#06324a;">${escapeHtml(d.title)}</h2>
+      ${richText(d.text, "font-size:15px;line-height:22px;color:#333333;", "8px", d.buttonText && d.buttonUrl ? "12px" : "0")}
+      ${makeButton(d.buttonText, d.buttonUrl, orange)}
+    </td></tr>`;
+}
+
+function impactTable(d) {
+  const cell = (n, l) => `
+  <td class="stack-column" width="50%" style="padding:8px;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#ffffff;border-left:5px solid #2fa7b5;">
+      <tr><td style="padding:16px;">
+        <p style="margin:0;font-size:28px;font-weight:bold;color:#06324a;">${escapeHtml(n)}</p>
+        <p style="margin:2px 0 0;font-size:13px;text-transform:uppercase;color:#333333;">${escapeHtml(l)}</p>
+      </td></tr>
+    </table>
+  </td>`;
+  return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+    <tr>${cell(d.n1, d.l1)}${cell(d.n2, d.l2)}</tr>
+    <tr>${cell(d.n3, d.l3)}${cell(d.n4, d.l4)}</tr>
+  </table>`;
+}
+
+function fullNewsletterHtml() {
+  const publicationType = getPublicationType();
+  const isEmailMode = publicationType === "email";
+  const showHarborPressCredit = document.getElementById("showHarborPressCredit")?.checked ?? true;
+  const newsletterName = isEmailMode ? "" : document.getElementById("newsletterName").value;
+  const leftTitleSymbol = isEmailMode ? "" : document.getElementById("leftTitleSymbol").value;
+  const rightTitleSymbol = isEmailMode ? "" : document.getElementById("rightTitleSymbol").value;
+  const month = isEmailMode ? "" : document.getElementById("issueMonth").value;
+  const year = isEmailMode ? "" : document.getElementById("issueYear").value;
+  const preheader = document.getElementById("preheader").value || "";
+  const newsletterHeader = document.getElementById("mastheadUrl").value || "";
+  const newsletterHeaderAltText = document.getElementById("mastheadAltText").value || "Newsletter masthead";
+  const emailHeader = document.getElementById("emailHeaderUrl").value || "";
+  const emailHeaderAltText = document.getElementById("emailHeaderAltText").value || "Email header";
+  const masthead = isEmailMode ? emailHeader : newsletterHeader;
+  const mastheadAltText = isEmailMode ? emailHeaderAltText : newsletterHeaderAltText;
+  const programName = document.getElementById("programName").value || "";
+  const programRelationship = document.getElementById("programRelationship").value || "";
+  const cleanProgramName = String(programName || "").trim();
+  const cleanProgramRelationship = String(programRelationship || "").trim();
+  const cleanNewsletterName = String(newsletterName || "").trim();
+  const cleanLeftSymbol = String(leftTitleSymbol || "").trim();
+  const cleanRightSymbol = String(rightTitleSymbol || "").trim();
+  const cleanMonth = String(month || "").trim();
+  const cleanYear = String(year || "").trim();
+  const issueLabel = [cleanMonth, cleanYear, (cleanMonth || cleanYear) ? "Newsletter" : ""].filter(Boolean).join(" ");
+  const showMasthead = String(masthead || "").trim() !== "";
+  const showPublicationRow = cleanNewsletterName !== "" || cleanLeftSymbol !== "" || cleanRightSymbol !== "";
+  const showIssueRow = issueLabel !== "";
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>${escapeHtml(String(document.getElementById("programName")?.value || "").trim() || "Newsletter")} — ${escapeHtml(issueLabel || getExportBaseName(false))}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body { margin:0; padding:0; background:#eef4f7; font-family:'Segoe UI', Arial, Helvetica, sans-serif; color:#333333; }
+table { border-collapse:collapse; }
+.email-container { width:600px; max-width:600px; background:#ffffff; }
+@media only screen and (max-width:620px) {
+  .email-container { width:100% !important; }
+  .stack-column, .stack-column td { display:block !important; width:100% !important; }
+  .mobile-padding { padding-left:22px !important; padding-right:22px !important; }
+  img.responsive { width:100% !important; height:auto !important; }
+  .publication-name { font-size:34px !important; line-height:40px !important; letter-spacing:2px !important; }
+  .publication-symbol { font-size:24px !important; width:34px !important; }
+  .issue-label { font-size:13px !important; letter-spacing:1px !important; white-space:nowrap !important; }
+}
+img { max-width:100%; }
+</style>
+</head>
+<body>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">${escapeHtml(preheader)}</div>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="width:100%;background:#eef4f7;">
+<tr><td align="center">
+  <table class="email-container" role="presentation" cellspacing="0" cellpadding="0">
+    ${showMasthead ? `<tr><td align="center" style="padding:18px 20px 6px;background:#ffffff;">
+      <img src="${attr(masthead)}" alt="${attr(mastheadAltText)}" width="560" style="display:block;border:0;width:560px;max-width:100%;height:auto;">
+    </td></tr>` : ""}
+    ${showPublicationRow ? `<tr><td align="center" style="padding:12px 20px 2px;background:#ffffff;">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:540px;">
+        <tr>
+          ${cleanLeftSymbol ? `<td class="publication-symbol" width="54" align="center" valign="middle" style="font-size:34px;line-height:34px;color:#06324a;font-weight:700;">${escapeHtml(cleanLeftSymbol)}</td>` : ""}
+          <td align="center" valign="middle">
+            ${cleanNewsletterName ? `<p class="publication-name" style="margin:0;font-size:42px;line-height:48px;letter-spacing:3px;text-transform:uppercase;color:#06324a;font-weight:800;">${escapeHtml(cleanNewsletterName)}</p>` : ""}
+          </td>
+          ${cleanRightSymbol ? `<td class="publication-symbol" width="60" align="center" valign="middle" style="font-size:42px;line-height:42px;color:#06324a;font-weight:700;">${escapeHtml(cleanRightSymbol)}</td>` : ""}
+        </tr>
+      </table>
+    </td></tr>` : ""}
+    ${showIssueRow ? `<tr><td align="center" style="padding:4px 20px 12px;background:#ffffff;">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:540px;">
+        <tr>
+          <td style="vertical-align:middle;">
+            <div style="border-top:3px solid #06324a;font-size:0;line-height:0;">&nbsp;</div>
+          </td>
+          <td width="260" align="center" style="padding:0 16px;vertical-align:middle;">
+            <p class="issue-label" style="margin:0;font-size:15px;line-height:18px;letter-spacing:3px;text-transform:uppercase;color:#0147a2;font-weight:800;white-space:nowrap;">${escapeHtml(issueLabel)}</p>
+          </td>
+          <td style="vertical-align:middle;">
+            <div style="border-top:3px solid #06324a;font-size:0;line-height:0;">&nbsp;</div>
+          </td>
+        </tr>
+      </table>
+    </td></tr>` : ""}
+    ${(isEmailMode ? blocks.filter(b => ["greeting", "textBlock", "emailPhoto", "signature"].includes(b.type)) : blocks).map(blockHtml).join("\n")}
+  </table>
+</td></tr>
+</table>
+${showHarborPressCredit ? `
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+<tr><td align="center" style="padding:14px 20px;">
+<p style="margin:0;font-size:11px;line-height:16px;color:#aaaaaa;font-family:Arial, Helvetica, sans-serif;">Crafted with <a href="https://harborpress.net" target="_blank" style="color:#aaaaaa;">HarborPress</a></p>
+</td></tr>
+</table>` : ""}
+</body>
+</html>`;
+}
+
+let previewScrollY = 0;
+
+function renderPreview() {
+  const iframe = document.getElementById("preview");
+
+  try {
+    if (iframe.contentWindow) {
+      previewScrollY = iframe.contentWindow.scrollY || 0;
+    }
+  } catch (e) {}
+
+  iframe.srcdoc = fullNewsletterHtml();
+
+  iframe.onload = () => {
+    try {
+      iframe.contentWindow.scrollTo(0, previewScrollY);
+    } catch (e) {}
+  };
+}
+
+async function copyHtml() {
+  const html = fullNewsletterHtml();
+  try {
+    await navigator.clipboard.writeText(html);
+    alert("Newsletter HTML copied to clipboard.");
+  } catch (e) {
+    alert("Copy failed. Use Export instead.");
+  }
+}
+
+function downloadNewsletter() {
+  const blob = new Blob([fullNewsletterHtml()], {type: "text/html"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = getExportBaseName(true);
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    URL.revokeObjectURL(a.href);
+    a.remove();
+  }, 100);
+}
+
+function currentProjectData() {
+  return {
+    app: "HarborPress",
+    version: "2.1.3",
+    savedAt: new Date().toISOString(),
+    publicationType: getPublicationType(),
+    exportName: document.getElementById("exportName").value,
+    newsletterName: document.getElementById("newsletterName").value,
+    leftTitleSymbol: document.getElementById("leftTitleSymbol").value,
+    rightTitleSymbol: document.getElementById("rightTitleSymbol").value,
+    issueMonth: document.getElementById("issueMonth").value,
+    issueYear: document.getElementById("issueYear").value,
+    preheader: document.getElementById("preheader").value,
+    mastheadUrl: document.getElementById("mastheadUrl").value,
+    mastheadAltText: document.getElementById("mastheadAltText").value,
+    emailHeaderUrl: document.getElementById("emailHeaderUrl").value,
+    emailHeaderAltText: document.getElementById("emailHeaderAltText").value,
+    programName: document.getElementById("programName").value,
+    programRelationship: document.getElementById("programRelationship").value,
+    candidHtml: document.getElementById("candidHtml").value,
+    showHarborPressCredit: document.getElementById("showHarborPressCredit").checked,
+    blocks
+  };
+}
+
+async function saveProject() {
+  const data = currentProjectData();
+  const filename = `${getExportBaseName(false)}_project.json`;
+  const contents = JSON.stringify(data, null, 2);
+
+  if (window.showSaveFilePicker) {
+    try {
+      const handle = await window.showSaveFilePicker({
+        suggestedName: filename,
+        types: [{ description: "Newsletter Project JSON", accept: { "application/json": [".json"] } }]
+      });
+      const writable = await handle.createWritable();
+      await writable.write(contents);
+      await writable.close();
+      return;
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
+    }
+  }
+
+  const blob = new Blob([contents], {type: "application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    URL.revokeObjectURL(a.href);
+    a.remove();
+  }, 100);
+}
+
+function applyProjectData(data) {
+  document.getElementById("publicationType").value = data.publicationType ?? "newsletter";
+  document.getElementById("exportName").value = data.exportName ?? "";
+  document.getElementById("newsletterName").value = data.newsletterName ?? "";
+  document.getElementById("leftTitleSymbol").value = data.leftTitleSymbol ?? "⚓";
+  document.getElementById("rightTitleSymbol").value = data.rightTitleSymbol ?? "☸";
+  document.getElementById("issueMonth").value = data.issueMonth ?? "Month";
+  document.getElementById("issueYear").value = data.issueYear ?? "Year";
+  document.getElementById("preheader").value = data.preheader ?? "";
+  document.getElementById("mastheadUrl").value = data.mastheadUrl ?? orgDefaults.mastheadUrl;
+  document.getElementById("mastheadAltText").value = data.mastheadAltText ?? orgDefaults.mastheadAltText;
+  document.getElementById("emailHeaderUrl").value = data.emailHeaderUrl ?? orgDefaults.emailHeaderUrl;
+  document.getElementById("emailHeaderAltText").value = data.emailHeaderAltText ?? orgDefaults.emailHeaderAltText;
+  document.getElementById("programName").value = data.programName ?? orgDefaults.programName;
+  document.getElementById("programRelationship").value = data.programRelationship ?? orgDefaults.programRelationship;
+
+  const legacyCandidHtml = Array.isArray(data.blocks)
+    ? (data.blocks.find(block => block && block.data && block.data.candidHtml)?.data.candidHtml || "")
+    : "";
+  document.getElementById("candidHtml").value = data.candidHtml ?? legacyCandidHtml ?? orgDefaults.candidHtml ?? DEFAULT_CANDID_HTML;
+  document.getElementById("showHarborPressCredit").checked = data.showHarborPressCredit ?? true;
+
+  if (Array.isArray(data.blocks)) {
+    blocks = data.blocks
+      .filter(block => block && block.type && blockTypes[block.type])
+      .map(block => {
+        const mergedData = {
+          ...applyOrgDefaultsToBlockData(block.type, JSON.parse(JSON.stringify(blockTypes[block.type].defaults))),
+          ...(block.data || {})
+        };
+        if (block.type === "signature" || block.type === "footer") delete mergedData.candidHtml;
+        return {
+          id: block.id || uid(),
+          type: block.type,
+          data: mergedData
+        };
+      });
+  }
+
+  renderControls();
+  renderPreview();
+}
+
+function openProjectFile(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) { event.target.value = ""; return; }
+
+  if (blocks.length > 0) {
+    const confirmed = confirm("Opening a project replaces your current blocks. Any unsaved work will be lost. Continue?");
+    if (!confirmed) { event.target.value = ""; return; }
+  }
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      applyProjectData(data);
+    } catch (e) {
+      alert("Could not open this project file. Please select a valid newsletter project JSON file.");
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = "";
+}
+
+function saveWork() { saveProject(); }
+function loadWork() {
+  alert("Use Open Project and select the saved .json project file.");
+}
+
+window.addBlock = addBlock;
+window.moveBlock = moveBlock;
+window.moveBlockTo = moveBlockTo;
+window.duplicateBlock = duplicateBlock;
+window.deleteBlock = deleteBlock;
+window.downloadNewsletter = downloadNewsletter;
+window.copyHtml = copyHtml;
+window.saveWork = saveWork;
+window.loadWork = loadWork;
+window.saveProject = saveProject;
+window.openProjectFile = openProjectFile;
+window.handlePublicationTypeChange = handlePublicationTypeChange;
+window.saveOrgDefaults = saveOrgDefaults;
+
+function saveOrgDefaults() {
+  const signatureBlock = blocks.find(b => b.type === "signature");
+  const footerBlock    = blocks.find(b => b.type === "footer");
+  const donateBlock    = blocks.find(b => b.type === "donate");
+  const volunteerBlock = blocks.find(b => b.type === "volunteer");
+  const subscribeBlock = blocks.find(b => b.type === "subscribe");
+
+  orgDefaults = {
+    mastheadUrl:         document.getElementById("mastheadUrl").value.trim(),
+    mastheadAltText:     document.getElementById("mastheadAltText").value.trim(),
+    emailHeaderUrl:      document.getElementById("emailHeaderUrl").value.trim(),
+    emailHeaderAltText:  document.getElementById("emailHeaderAltText").value.trim(),
+    programName:         document.getElementById("programName").value.trim(),
+    programRelationship: document.getElementById("programRelationship").value.trim(),
+    candidHtml:          document.getElementById("candidHtml").value.trim(),
+    legalName:    (signatureBlock?.data.legalName    || footerBlock?.data.legalName || "").trim(),
+    donateUrl:    (signatureBlock?.data.donateUrl    || donateBlock?.data.buttonUrl  || "").trim(),
+    volunteerUrl: (volunteerBlock?.data.buttonUrl    || "").trim(),
+    subscribeUrl: (signatureBlock?.data.subscribeUrl || subscribeBlock?.data.buttonUrl || "").trim(),
+    instagram:    (signatureBlock?.data.instagram    || footerBlock?.data.instagram   || "").trim(),
+    linkedin:     (signatureBlock?.data.linkedin     || footerBlock?.data.linkedin    || "").trim(),
+    footerEmail:    (footerBlock?.data.email         || "").trim(),
+    instagramIcon:  (footerBlock?.data.instagramIcon || "").trim(),
+    linkedinIcon:   (footerBlock?.data.linkedinIcon  || "").trim()
+  };
+
+  try {
+    localStorage.setItem(ORG_DEFAULTS_KEY, JSON.stringify(orgDefaults));
+    alert("Saved as default. New documents and new blocks in this browser will start with these values.");
+  } catch (e) {
+    alert("Could not save defaults — your browser's local storage may be full or disabled.");
+  }
+}
+
+function populateSettingsFromOrgDefaults() {
+  const fields = {
+    mastheadUrl: orgDefaults.mastheadUrl,
+    mastheadAltText: orgDefaults.mastheadAltText,
+    emailHeaderUrl: orgDefaults.emailHeaderUrl,
+    emailHeaderAltText: orgDefaults.emailHeaderAltText,
+    programName: orgDefaults.programName,
+    programRelationship: orgDefaults.programRelationship,
+    candidHtml: orgDefaults.candidHtml
+  };
+  Object.keys(fields).forEach(id => {
+    const el = document.getElementById(id);
+    if (el && !el.value.trim() && fields[id]) el.value = fields[id];
+  });
+}
+
+const AUTOSAVE_KEY = "harborpress_autosave_v1";
+let autosaveTimer = null;
+
+function scheduleAutosave() {
+  clearTimeout(autosaveTimer);
+  autosaveTimer = setTimeout(() => {
+    try {
+      localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(currentProjectData()));
+    } catch (e) {
+      // Storage unavailable or full — autosave is best-effort, fail silently.
+    }
+  }, 1500);
+}
+
+function tryRestoreAutosave() {
+  let raw;
+  try {
+    raw = localStorage.getItem(AUTOSAVE_KEY);
+  } catch (e) {
+    return;
+  }
+  if (!raw) return;
+  try {
+    const data = JSON.parse(raw);
+    const savedAt = data.savedAt ? new Date(data.savedAt).toLocaleString() : "an earlier session";
+    if (confirm(`An autosaved draft from ${savedAt} was found. Restore it?`)) {
+      applyProjectData(data);
+    } else {
+      localStorage.removeItem(AUTOSAVE_KEY);
+    }
+  } catch (e) {
+    // Corrupt autosave data — ignore it rather than blocking startup.
+  }
+}
+
+document.addEventListener("input", scheduleAutosave);
+document.addEventListener("change", scheduleAutosave);
+
+renderControls();
+
+populateSettingsFromOrgDefaults();
+
+const candidField = document.getElementById("candidHtml");
+if (candidField && !candidField.value.trim()) candidField.value = DEFAULT_CANDID_HTML;
+
+tryRestoreAutosave();
+renderPreview();
+</script>
+</body>
+</html>
