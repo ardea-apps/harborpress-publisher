@@ -366,10 +366,11 @@
 <header class="app-header">
   <div>
     <h1>HarborPress</h1>
-    <span>Visual publishing tool — production edition</span>
+    <span>Visual publishing tool — v2.1.5</span>
   </div>
   <div>
     <button class="btn orange" onclick="downloadNewsletter()">Export HTML</button>
+    <button class="btn secondary" onclick="exportPdf()">Export PDF</button>
     <button class="btn secondary" onclick="saveProject()">Save Project</button>
     <button class="btn light" onclick="document.getElementById('projectFile').click()">Open Project</button>
     <input id="projectFile" type="file" accept=".json,application/json" style="display:none" onchange="openProjectFile(event)">
@@ -462,7 +463,8 @@
         <h2>Live Preview</h2>
         <div>
           <button class="btn light" onclick="copyHtml()">Copy HTML</button>
-          <button class="btn orange" onclick="downloadNewsletter()">Export</button>
+          <button class="btn orange" onclick="downloadNewsletter()">Export HTML</button>
+          <button class="btn secondary" onclick="exportPdf()">Export PDF</button>
         </div>
       </div>
       <iframe id="preview"></iframe>
@@ -856,8 +858,8 @@ function getExportBaseName(includeExtension=false) {
   const { yy, mm, dd } = currentDateParts();
 
   const name = getPublicationType() === "email"
-    ? `${yy}_${dd}_${mm}_sunset_park_email`
-    : `${yy}_${mm}_sunset_park_newsletter`;
+    ? `${yy}_${dd}_${mm}_harborpress_email`
+    : `${yy}_${mm}_harborpress_newsletter`;
 
   return includeExtension ? `${name}.html` : name;
 }
@@ -1433,10 +1435,50 @@ function downloadNewsletter() {
   }, 100);
 }
 
+async function exportPdf() {
+  const win = window.open("", "_blank");
+  if (!win) { alert("Allow pop-ups for HarborPress and try again."); return; }
+  const css = `<style>
+    @page { size: letter; margin: 0.5in; }
+    @media print {
+      * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      body { background: white !important; }
+      body > table { background: white !important; }
+      .email-container { max-width: 100% !important; }
+      img { break-inside: avoid; page-break-inside: avoid; }
+      h1, h2 { break-after: avoid; page-break-after: avoid; }
+      p { orphans: 3; widows: 3; }
+    }
+  </style>`;
+  try {
+    const doc = win.document;
+    doc.open();
+    doc.write(fullNewsletterHtml().replace("</head>", css + "</head>"));
+    doc.close();
+    doc.title = getExportBaseName(false);
+    const images = Array.from(doc.images).filter(img => img.getAttribute("src")?.trim());
+    images.forEach(img => { img.loading = "eager"; });
+    await Promise.race([
+      Promise.all(images.map(img => img.complete ? Promise.resolve() : new Promise(resolve => {
+        img.addEventListener("load", resolve, {once:true});
+        img.addEventListener("error", resolve, {once:true});
+        if (img.complete) resolve();
+      }))),
+      new Promise(resolve => setTimeout(resolve, 15000))
+    ]);
+    if (win.closed) return;
+    if (images.some(img => !img.complete || !img.naturalWidth) && !win.confirm("Some images could not be loaded. Continue to PDF printing?")) return;
+    win.focus();
+    win.print();
+  } catch (e) {
+    alert("PDF export could not start. You can use Export HTML and print the exported file instead.");
+  }
+}
+
 function currentProjectData() {
   return {
     app: "HarborPress",
-    version: "2.1.3",
+    version: "2.1.5",
     savedAt: new Date().toISOString(),
     publicationType: getPublicationType(),
     exportName: document.getElementById("exportName").value,
