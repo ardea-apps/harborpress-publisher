@@ -366,7 +366,7 @@
 <header class="app-header">
   <div>
     <h1>HarborPress</h1>
-    <span>Visual publishing tool — v2.1.5</span>
+    <span>Visual publishing tool — v2.1.6</span>
   </div>
   <div>
     <button class="btn orange" onclick="downloadNewsletter()">Export HTML</button>
@@ -492,6 +492,10 @@ const blockTypes = {
     defaults: {
       text: "Ahoy {{FIRST_NAME}},"
     }
+  },
+  headline: {
+    label: "Headline",
+    defaults: { text: "Your headline", fontSize: "24", fontWeight: "700", fontColor: "#06324a", alignment: "left", spaceAbove: "12", spaceBelow: "8" }
   },
   emailPhoto: {
     label: "Email Photo",
@@ -907,6 +911,17 @@ function renderControls() {
     const fields = Object.keys(block.data).map(key => {
       const value = block.data[key] ?? "";
       if ((block.type === "signature" || block.type === "footer") && key === "candidHtml") return "";
+      if (block.type === "headline") {
+        const labels = {text:"Headline text",fontSize:"Font size (px)",fontWeight:"Font weight",fontColor:"Font color",alignment:"Alignment",spaceAbove:"Space above (px)",spaceBelow:"Space below (px)"};
+        const attrs = `data-id="${attr(block.id)}" data-key="${attr(key)}"`;
+        const options = key === "fontWeight" ? [["400","Normal"],["700","Bold"]] : key === "alignment" ? [["left","Left"],["center","Center"],["right","Right"]] : null;
+        let control;
+        if (options) control = `<select ${attrs}>${options.map(([v,l]) => `<option value="${v}" ${String(value) === v ? "selected" : ""}>${l}</option>`).join("")}</select>`;
+        else if (key === "text") control = `<textarea ${attrs}>${escapeHtml(value)}</textarea>`;
+        else if (key === "fontColor") control = `<input type="color" ${attrs} value="${attr(value)}">`;
+        else control = `<input type="number" min="${key === "fontSize" ? 12 : 0}" max="${key === "fontSize" ? 60 : 80}" ${attrs} value="${attr(value)}">`;
+        return `<label>${labels[key] || escapeHtml(key)}</label>${control}`;
+      }
       const textareaKeys = ["text", "quote", "caption"];
       const isLong = textareaKeys.includes(key) || String(value).length > 80;
       return `
@@ -939,7 +954,7 @@ function renderControls() {
     buttons[0].onclick = () => duplicateBlock(index);
     buttons[1].onclick = () => deleteBlock(index);
 
-    wrap.querySelectorAll("input, textarea").forEach(el => {
+    wrap.querySelectorAll("input[data-key], textarea[data-key], select[data-key]").forEach(el => {
       el.addEventListener("input", () => {
         const b = blocks.find(x => x.id === el.dataset.id);
         if (b) b.data[el.dataset.key] = el.value;
@@ -1012,6 +1027,19 @@ function blockHtml(block) {
         </table>
       </td></tr>`;
 
+    case "headline": {
+      const bounded = (v, fallback, min, max) => { const n = String(v ?? "").trim() === "" ? fallback : Number(v); return Number.isFinite(n) ? Math.max(min, Math.min(max, Math.round(n))) : fallback; };
+      const size = bounded(d.fontSize, 24, 12, 60);
+      const above = bounded(d.spaceAbove, 12, 0, 80);
+      const below = bounded(d.spaceBelow, 8, 0, 80);
+      const color = /^#[0-9a-f]{6}$/i.test(d.fontColor) ? d.fontColor : "#06324a";
+      const align = ["left","center","right"].includes(d.alignment) ? d.alignment : "left";
+      const weight = String(d.fontWeight) === "400" ? "400" : "700";
+      return `<tr><td class="mobile-padding" align="center" style="padding:${above}px 36px ${below}px;background:#ffffff;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:500px;"><tr><td align="${align}">
+          <h2 style="margin:0;font-family:Segoe UI,Arial,Helvetica,sans-serif;font-size:${size}px;line-height:${Math.ceil(size*1.25)}px;font-weight:${weight};color:${color};text-align:${align};">${nl2br(d.text)}</h2>
+        </td></tr></table></td></tr>`;
+    }
     case "emailPhoto":
       return `
       <tr><td class="mobile-padding" align="center" style="padding:18px 36px;background:#ffffff;">
@@ -1378,7 +1406,7 @@ img { max-width:100%; }
         </tr>
       </table>
     </td></tr>` : ""}
-    ${(isEmailMode ? blocks.filter(b => ["greeting", "textBlock", "emailPhoto", "signature"].includes(b.type)) : blocks).map(blockHtml).join("\n")}
+    ${(isEmailMode ? blocks.filter(b => ["greeting", "headline", "textBlock", "emailPhoto", "signature"].includes(b.type)) : blocks).map(blockHtml).join("\n")}
   </table>
 </td></tr>
 </table>
@@ -1478,7 +1506,7 @@ async function exportPdf() {
 function currentProjectData() {
   return {
     app: "HarborPress",
-    version: "2.1.5",
+    version: "2.1.6",
     savedAt: new Date().toISOString(),
     publicationType: getPublicationType(),
     exportName: document.getElementById("exportName").value,
